@@ -1,8 +1,11 @@
 import Foundation
 
 struct User {
+    enum Role { case `operator`, employee }
+
     let firstName: String
     let organisation: String
+    let role: Role
 }
 
 /// The app's only entry point to the authentication backend.
@@ -24,7 +27,10 @@ struct AuthService {
     func verify(code: String, for email: WorkEmail) async throws -> User {
         try requireDebugBuild()
         await simulateRequest()
-        return User(firstName: "Alex", organisation: "Northfield Utilities")
+        // Dummy accounts: an address starting with "operator" is an operator, any other an employee.
+        return email.address.lowercased().hasPrefix("operator")
+            ? User(firstName: "Sam", organisation: "Northfield Utilities", role: .operator)
+            : User(firstName: "Alex", organisation: "Northfield Utilities", role: .employee)
     }
 
     private func simulateRequest() async {

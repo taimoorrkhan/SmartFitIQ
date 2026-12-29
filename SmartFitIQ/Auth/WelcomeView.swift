@@ -67,5 +67,5 @@ struct WelcomeView: View {
 }
 
 #Preview {
-    WelcomeView(user: User(firstName: "Alex", organisation: "Northfield Utilities"))
+    WelcomeView(user: User(firstName: "Alex", organisation: "Northfield Utilities", role: .employee))
 }
