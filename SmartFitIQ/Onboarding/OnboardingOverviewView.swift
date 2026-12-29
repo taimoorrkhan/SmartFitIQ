@@ -3,6 +3,7 @@ import SwiftUI
 /// Introduces the three stages of the fitting process.
 struct OnboardingOverviewView: View {
     let onStart: () -> Void
+    let onHandBack: () -> Void
 
     var body: some View {
         ScrollView {
@@ -21,7 +22,12 @@ struct OnboardingOverviewView: View {
                     StageCard(icon: "checkmark.shield", badge: "STEP 3", title: "Your PPE sizes", detail: "we’ll check the fit with you")
                 }
 
-                PrimaryButton(title: "Get started", action: onStart)
+                VStack(spacing: 4) {
+                    PrimaryButton(title: "Get started", action: onStart)
+                    Button("Hand back to operator", action: onHandBack)
+                        .font(.subheadline.weight(.medium))
+                        .frame(minHeight: 44)
+                }
             }
             .padding(16)
             .frame(maxWidth: 600)
@@ -62,5 +68,5 @@ private struct StageCard: View {
 }
 
 #Preview {
-    OnboardingOverviewView(onStart: {})
+    OnboardingOverviewView(onStart: {}, onHandBack: {})
 }

@@ -1,9 +1,12 @@
 import SwiftUI
 
+/// Onboarding on the operator's device. `onHandBack` returns to the operator.
 struct OnboardingFlowView: View {
     private enum Step: Hashable {
         case details, terms, privacyNotice, scanConsent, signature, receipt(submittedAt: Date)
     }
+
+    let onHandBack: () -> Void
 
     @State private var path: [Step] = []
     // TODO: send to the backend once it exists. Kept in memory only for now.
@@ -12,7 +15,7 @@ struct OnboardingFlowView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            OnboardingOverviewView { path.append(.details) }
+            OnboardingOverviewView(onStart: { path.append(.details) }, onHandBack: onHandBack)
                 .navigationDestination(for: Step.self) { step in
                     switch step {
                     case .details:
@@ -34,11 +37,13 @@ struct OnboardingFlowView: View {
                         )
                     case .receipt(let submittedAt):
                         // TODO: build 02.07 Onboarding receipt (Figma node 7:86).
-                        ContentUnavailableView(
-                            "Submitted",
-                            systemImage: "checkmark.circle",
-                            description: Text(submittedAt, format: .dateTime)
-                        )
+                        ContentUnavailableView {
+                            Label("Submitted", systemImage: "checkmark.circle")
+                        } description: {
+                            Text(submittedAt, format: .dateTime)
+                        } actions: {
+                            PrimaryButton(title: "Hand back to operator", action: onHandBack)
+                        }
                         .navigationBarBackButtonHidden()
                     }
                 }
