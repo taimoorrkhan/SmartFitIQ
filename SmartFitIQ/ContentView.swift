@@ -6,56 +6,48 @@
 //
 
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    private enum Phase {
+        case checkingSession, signedOut, welcome(User), onboarding
+    }
+
+    private let auth = AuthService()
+    @State private var phase = Phase.checkingSession
+
+    private var isOnboarding: Bool {
+        if case .onboarding = phase { true } else { false }
+    }
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+        Group {
+            switch phase {
+            case .checkingSession:
+                SplashView()
+                    .task {
+                        if let user = await auth.currentUser() {
+                            phase = .welcome(user)
+                        } else {
+                            phase = .signedOut
+                        }
                     }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
+            case .signedOut:
+                AuthFlowView(auth: auth) { phase = .welcome($0) }
+            case .welcome(let user):
+                WelcomeView(user: user)
+                    .task {
+                        try? await Task.sleep(for: .seconds(2))
+                        phase = .onboarding
                     }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+            case .onboarding:
+                OnboardingFlowView()
             }
         }
+        // The design has one look: green screens need a white status bar, light screens a dark one.
+        .preferredColorScheme(isOnboarding ? .light : .dark)
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }

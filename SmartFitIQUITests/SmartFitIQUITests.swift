@@ -34,6 +34,56 @@ final class SmartFitIQUITests: XCTestCase {
     }
 
     @MainActor
+    func testSignInAndOnboarding() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        let email = app.textFields["Work email"]
+        XCTAssertTrue(email.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["Send code"].isEnabled)
+        email.tap()
+        email.typeText("alex@company.com")
+        app.buttons["Send code"].tap()
+
+        let code = app.textFields["6-digit code"]
+        XCTAssertTrue(code.waitForExistence(timeout: 5))
+        code.tap()
+        code.typeText("123456")
+        app.buttons["Sign in"].tap()
+
+        let start = app.buttons["Get started"]
+        XCTAssertTrue(start.waitForExistence(timeout: 10))
+        start.tap()
+
+        let name = app.textFields["Full name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue"].isEnabled)
+        name.tap()
+        name.typeText("Alex Morgan")
+        app.textFields["Employee ID"].tap()
+        app.textFields["Employee ID"].typeText("EMP-84920")
+        app.buttons["Continue"].tap()
+
+        let terms = app.scrollViews["ppeTermsDocument"]
+        XCTAssertTrue(terms.waitForExistence(timeout: 5))
+        let agree = app.buttons["I have read and agree to the PPE terms"]
+        XCTAssertFalse(agree.isEnabled)
+        for _ in 0..<15 where !agree.isEnabled { terms.swipeUp() }
+        agree.tap()
+        app.buttons["Continue"].tap()
+
+        XCTAssertTrue(app.navigationBars["Privacy Notice"].waitForExistence(timeout: 5))
+
+        let fullNotice = app.buttons["Read the full privacy notice"]
+        for _ in 0..<5 where !fullNotice.isHittable { app.swipeUp() }
+        fullNotice.tap()
+        XCTAssertEqual(fullNotice.value as? String, "Expanded")
+
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Scan consent"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
