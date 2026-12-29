@@ -23,6 +23,26 @@ final class SmartFitIQUITests: XCTestCase {
     }
 
     @MainActor
+    func testDiagnose() throws {
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launch()
+        for wait in [0, 2, 4, 8] {
+            Thread.sleep(forTimeInterval: Double(wait))
+            let image = app.screenshot().image
+            let size = CGSize(width: 160, height: 160 * image.size.height / image.size.width)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let small = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.5) { _ in
+                image.draw(in: CGRect(origin: .zero, size: size))
+            }
+            XCTFail("DIAGIMG \(wait) \(small.base64EncodedString())")
+            let tree = app.debugDescription.replacingOccurrences(of: "\n", with: " ~ ")
+            XCTFail("DIAGTREE \(wait) state=\(app.state.rawValue) \(tree.prefix(6000))")
+        }
+    }
+
+    @MainActor
     func testExample() throws {
         // UI tests must launch the application that they test.
         let app = XCUIApplication()

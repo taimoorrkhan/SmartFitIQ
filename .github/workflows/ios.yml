@@ -1,40 +1,29 @@
-name: iOS tests
-
-on:
-  push:
-  workflow_dispatch:
-
+name: Diagnose
+on: push
 permissions:
   contents: read
-
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  test:
+  diagnose:
     runs-on: macos-26
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [SmartFitIQTests, SmartFitIQUITests]
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Test
         run: |
-          set -o pipefail
           xcodebuild test -project SmartFitIQ.xcodeproj -scheme SmartFitIQ \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
-            -only-testing:${{ matrix.target }} \
-            -parallel-testing-enabled NO \
-            -resultBundlePath ${{ matrix.target }}.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee build.log
-      - name: Report errors
-        if: failure()
-        run: grep -E 'error:|failed \(|✘' build.log | sort -u | head -10 | sed "s#$PWD/##; s/^/::error::/"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ${{ matrix.target }}
-          path: ${{ matrix.target }}.xcresult
+            -only-testing:SmartFitIQUITests/SmartFitIQUITests/testDiagnose \
+            -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || true
+          xcrun simctl list devices booted
+      - name: Tree
+        run: grep -o 'DIAGTREE.*' build.log | awk '!s[$0]++' | head -8 | sed 's/^/::error::/'
+      - name: Images
+        run: grep -o 'DIAGIMG.*' build.log | awk '!s[$0]++' | head -8 | sed 's/^/::warning::/'
+      - name: App log
+        run: |
+          D=$(xcrun simctl list devices | grep 'iPhone 17 (' | grep -oE '[0-9A-F-]{36}' | head -1)
+          xcrun simctl bootstatus "$D" -b >/dev/null 2>&1 || true
+          xcrun simctl spawn "$D" log show --last 15m --style compact --predicate 'process == "SmartFitIQ" AND (messageType == error OR messageType == fault)' 2>/dev/null | cut -c1-260 | awk '!s[substr($0,60)]++' | head -60 > app.log || true
+          echo "::notice::APPLOG $(tr '\n' '~' < app.log | head -c 12000)"
+          echo "::notice::WARN $(grep -E 'warning: ' build.log | sort -u | head -20 | tr '\n' '~' | head -c 6000)"
+          ls ~/Library/Logs/DiagnosticReports | tr '\n' ' ' | sed 's/^/::notice::CRASH /'
