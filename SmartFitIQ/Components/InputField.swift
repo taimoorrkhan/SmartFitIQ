@@ -24,6 +24,8 @@ struct InputField: View {
                 }
                 // Verbatim, because Text turns email addresses into links.
                 TextField(label, text: $text, prompt: Text(verbatim: prompt))
+                    // Set explicitly: with a prompt, the title alone is not exposed as the label.
+                    .accessibilityLabel(label)
                     .accessibilityHint(isRequired ? "Required" : "")
             }
             .padding(14)
