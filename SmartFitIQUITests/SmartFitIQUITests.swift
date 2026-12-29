@@ -80,7 +80,21 @@ final class SmartFitIQUITests: XCTestCase {
         XCTAssertEqual(fullNotice.value as? String, "Expanded")
 
         app.buttons["Continue"].tap()
-        XCTAssertTrue(app.staticTexts["Scan consent"].waitForExistence(timeout: 5))
+
+        XCTAssertTrue(app.navigationBars["Scan Consent"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Continue to signature"].isEnabled)
+        app.switches["Agree to 3D full-body scan"].tap()
+        app.buttons["Continue to signature"].tap()
+
+        XCTAssertTrue(app.navigationBars["Signature"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.textFields["Type your full name"].value as? String, "Alex Morgan")
+        XCTAssertFalse(app.buttons["Submit"].isEnabled)
+        let pad = app.descendants(matching: .any)["signaturePad"]
+        pad.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8))
+            .press(forDuration: 0.1, thenDragTo: pad.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.4)))
+        XCTAssertTrue(app.buttons["Submit"].isEnabled)
+        app.buttons["Submit"].tap()
+        XCTAssertTrue(app.staticTexts["Submitted"].waitForExistence(timeout: 5))
     }
 
     @MainActor

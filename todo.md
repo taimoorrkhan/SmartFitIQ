@@ -13,10 +13,11 @@
 - [x] 02.02 Personal and employment details
 - [x] 02.03 PPE terms
 - [x] 02.04 Privacy notice (details below)
-- [ ] 02.05 Scan consent (Figma node 3:749)
-- [ ] 02.06 Signature and confirmation (Figma node 7:2)
+- [x] 02.05 Scan consent
+- [x] 02.06 Signature and confirmation
 - [ ] 02.07 Onboarding receipt (Figma node 7:86)
-- [ ] Save profile details and terms acceptance to the backend (in memory only for now)
+- [ ] Design what happens after "I don't want to be scanned" (shows a message for now)
+- [ ] Save profile details, consent, signature and terms acceptance to the backend (in memory only for now)
 
 # 02.04 Privacy notice screen
 
