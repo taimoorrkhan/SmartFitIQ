@@ -21,6 +21,6 @@ nonisolated enum OneTimeCode {
 
     /// Keeps only the first six ASCII digits, so pasted text like "123 456" works.
     static func sanitize(_ input: String) -> String {
-        String(input.filter { ("0"..."9").contains($0) }.prefix(length))
+        String(input.filter { $0.isASCII && $0.isNumber }.prefix(length))
     }
 }

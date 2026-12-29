@@ -24,7 +24,7 @@ struct SmartFitIQTests {
         #expect(WorkEmail("alex@company.com")?.masked == "a••••@company.com")
     }
 
-    @Test(arguments: [("123 456", "123456"), ("1234567", "123456"), ("12a٣4", "124"), ("", "")])
+    @Test(arguments: [("123 456", "123456"), ("1234567", "123456"), ("12a٣4", "124"), ("3\u{FE0F}\u{20E3}4", "4"), ("", "")])
     func sanitizesCode(input: String, expected: String) {
         #expect(OneTimeCode.sanitize(input) == expected)
     }
