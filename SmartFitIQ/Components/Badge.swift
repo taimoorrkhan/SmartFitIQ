@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Small mint capsule label, e.g. "STEP 1 OF 6".
+/// Small capsule label, e.g. "STEP 1 OF 6". Mint, or grey when muted.
 struct Badge: View {
     let text: LocalizedStringKey
     var hasDot = false
+    var isMuted = false
 
     var body: some View {
         HStack(spacing: 6) {
@@ -12,9 +13,9 @@ struct Badge: View {
                 .font(.caption2.bold())
                 .tracking(0.55)
         }
-        .foregroundStyle(Color("Theme/onMintSoft"))
+        .foregroundStyle(Color(isMuted ? "Theme/textSecondary" : "Theme/onMintSoft"))
         .padding(.horizontal, 12)
         .padding(.vertical, 4)
-        .background(Color("Theme/mint").opacity(0.6), in: .capsule)
+        .background(isMuted ? Color("Theme/chip") : Color("Theme/mint").opacity(0.6), in: .capsule)
     }
 }
