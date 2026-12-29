@@ -8,6 +8,12 @@
 - [ ] Connect `AuthService` to the real backend (debug builds accept any code, release builds refuse all)
 - [x] 01.04 Welcome
 
+## Roles: one app, the account's role opens the right home
+- [x] Operator app: Home, Participants, Queue tabs; "New participant" starts onboarding
+- [x] Employee app: Home, PPE, Scans, Privacy tabs (empty states until there is data)
+- [x] Sign out
+- [ ] Face ID or passcode when the device is handed back to the operator
+
 ## Onboarding (Figma section 02)
 - [x] 02.01 Onboarding overview
 - [x] 02.02 Personal and employment details

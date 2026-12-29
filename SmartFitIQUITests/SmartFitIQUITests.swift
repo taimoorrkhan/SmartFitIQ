@@ -34,7 +34,7 @@ final class SmartFitIQUITests: XCTestCase {
     }
 
     @MainActor
-    func testSignInAndOnboarding() throws {
+    private func signIn(as address: String) -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()
 
@@ -42,7 +42,7 @@ final class SmartFitIQUITests: XCTestCase {
         XCTAssertTrue(email.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Send code"].isEnabled)
         email.tap()
-        email.typeText("alex@company.com")
+        email.typeText(address)
         app.buttons["Send code"].tap()
 
         let code = app.textFields["6-digit code"]
@@ -50,6 +50,28 @@ final class SmartFitIQUITests: XCTestCase {
         code.tap()
         code.typeText("123456")
         app.buttons["Sign in"].tap()
+        return app
+    }
+
+    @MainActor
+    func testEmployeeSeesOwnHomeAndSignsOut() throws {
+        let app = signIn(as: "alex@company.com")
+        XCTAssertTrue(app.staticTexts["No scan yet"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["New participant"].exists)
+
+        app.buttons["Account"].tap()
+        let signOut = app.buttons["Sign out"]
+        XCTAssertTrue(signOut.waitForExistence(timeout: 5))
+        signOut.tap()
+        XCTAssertTrue(app.textFields["Work email"].waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testOperatorOnboardsParticipant() throws {
+        let app = signIn(as: "operator@company.com")
+        let newParticipant = app.buttons["New participant"]
+        XCTAssertTrue(newParticipant.waitForExistence(timeout: 10))
+        newParticipant.tap()
 
         let start = app.buttons["Get started"]
         XCTAssertTrue(start.waitForExistence(timeout: 10))
@@ -95,6 +117,8 @@ final class SmartFitIQUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Submit"].isEnabled)
         app.buttons["Submit"].tap()
         XCTAssertTrue(app.staticTexts["Submitted"].waitForExistence(timeout: 5))
+        app.buttons["Hand back to operator"].tap()
+        XCTAssertTrue(newParticipant.wait(for: \.isHittable, toEqual: true, timeout: 5))
     }
 
     @MainActor
