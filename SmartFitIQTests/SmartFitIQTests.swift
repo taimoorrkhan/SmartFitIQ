@@ -29,4 +29,13 @@ struct SmartFitIQTests {
         #expect(OneTimeCode.sanitize(input) == expected)
     }
 
+    @Test func profileNeedsNameAndEmployeeID() {
+        var details = ProfileDetails()
+        details.fullName = "Alex Morgan"
+        details.employeeID = "  "
+        #expect(!details.isComplete)
+        details.employeeID = "EMP-84920"
+        #expect(details.isComplete)
+    }
+
 }
