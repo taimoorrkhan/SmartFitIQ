@@ -1,0 +1,40 @@
+name: iOS tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [SmartFitIQTests, SmartFitIQUITests]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project SmartFitIQ.xcodeproj -scheme SmartFitIQ \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+            -only-testing:${{ matrix.target }} \
+            -parallel-testing-enabled NO \
+            -resultBundlePath ${{ matrix.target }}.xcresult \
+            CODE_SIGNING_ALLOWED=NO | tee build.log
+      - name: Report errors
+        if: failure()
+        run: grep -E 'error:|failed \(|✘' build.log | sort -u | head -10 | sed "s#$PWD/##; s/^/::error::/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ matrix.target }}.xcresult
