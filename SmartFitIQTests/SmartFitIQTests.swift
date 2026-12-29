@@ -10,10 +10,23 @@ import Testing
 
 struct SmartFitIQTests {
 
-    @Test func example() async throws {
-        // Write your test here and use APIs like `#expect(...)` to check expected conditions.
-        // Swift Testing Documentation
-        // https://developer.apple.com/documentation/testing
+    @Test(arguments: ["alex@company.com", " a.b+c@mail.company.co.uk\n"])
+    func acceptsValidEmail(_ input: String) {
+        #expect(WorkEmail(input) != nil)
+    }
+
+    @Test(arguments: ["", "alex", "alex@", "@company.com", "alex@company", "alex@company.", "a b@company.com", "a@b@company.com"])
+    func rejectsInvalidEmail(_ input: String) {
+        #expect(WorkEmail(input) == nil)
+    }
+
+    @Test func masksEmail() {
+        #expect(WorkEmail("alex@company.com")?.masked == "a••••@company.com")
+    }
+
+    @Test(arguments: [("123 456", "123456"), ("1234567", "123456"), ("12a٣4", "124"), ("", "")])
+    func sanitizesCode(input: String, expected: String) {
+        #expect(OneTimeCode.sanitize(input) == expected)
     }
 
 }
